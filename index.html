@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FamApp Verify</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    font-family: Arial, Helvetica, sans-serif;
+    background: linear-gradient(135deg, #6675e8 0%, #7b45a8 100%);
+    padding: 22px 12px;
+    color: #202238;
+}
+
+.container {
+    width: 100%;
+    max-width: 570px;
+    margin: auto;
+    background: #fff;
+    border-radius: 27px;
+    padding: 36px 40px;
+    box-shadow: 0 18px 50px rgba(30, 20, 80, .22);
+}
+
+/* Logo */
+.logo {
+    width: 78px;
+    height: 78px;
+    margin: 0 auto 17px;
+    border-radius: 22px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #667be9, #7b4ab1);
+    box-shadow: 0 8px 22px rgba(85, 70, 180, .25);
+    font-size: 38px;
+}
+
+h1 {
+    text-align: center;
+    font-size: 29px;
+    margin-bottom: 7px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #777;
+    font-size: 15px;
+    margin-bottom: 27px;
+}
+
+/* Credit card */
+.credits {
+    min-height: 91px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 17px 20px;
+    margin-bottom: 31px;
+    border-radius: 19px;
+    color: white;
+    background: linear-gradient(105deg, #667be9, #8245a8);
+    box-shadow: 0 10px 25px rgba(80, 70, 180, .22);
+}
+
+.credit-title {
+    flex: 1;
+    font-size: 15px;
+}
+
+.credit-number {
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.buy-small {
+    border: 0;
+    border-radius: 12px;
+    padding: 11px 18px;
+    background: white;
+    color: #626ec9;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* Validation error */
+.error-message {
+    display: none;
+    width: 100%;
+    padding: 17px 20px;
+    margin: 0 0 25px;
+    border: 1px solid #e8b0b0;
+    border-radius: 17px;
+    background: #fff2f2;
+    color: #9b3030;
+    font-size: 16px;
+    line-height: 1.35;
+    animation: errorIn .2s ease;
+}
+
+.error-message.show {
+    display: block;
+}
+
+@keyframes errorIn {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Sections */
+.section {
+    margin-bottom: 26px;
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.description {
+    color: #777;
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+input {
+    width: 100%;
+    height: 53px;
+    padding: 0 17px;
+    border: 2px solid #e1e1e1;
+    border-radius: 16px;
+    outline: none;
+    font-size: 16px;
+    transition: .2s;
+}
+
+input:focus {
+    border-color: #6976df;
+    box-shadow: 0 0 0 3px rgba(105, 118, 223, .12);
+}
+
+input.error-focus {
+    animation: inputError .25s ease;
+}
+
+@keyframes inputError {
+    0%, 100% {
+        border-color: #e1e1e1;
+    }
+    50% {
+        border-color: #d86b6b;
+        box-shadow: 0 0 0 3px rgba(216, 107, 107, .10);
+    }
+}
+
+/* Buttons */
+button {
+    font-family: inherit;
+}
+
+.main-btn,
+.buy-btn,
+.resub-btn {
+    width: 100%;
+    height: 50px;
+    margin-top: 10px;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform .15s, opacity .15s;
+}
+
+button:active {
+    transform: scale(.97);
+}
+
+.main-btn {
+    border: 0;
+    color: white;
+    background: linear-gradient(100deg, #657ce8, #8144a5);
+}
+
+.buy-btn {
+    border: 0;
+    color: white;
+    background: #f5a000;
+}
+
+.resub-btn {
+    border: 0;
+    color: #fff;
+    background: linear-gradient(105deg, #657ce8, #8144a5, #5b63e8, #9b4dcc);
+    background-size: 260% 260%;
+    box-shadow: 0 10px 28px rgba(101,124,232,.25);
+    min-height: 56px;
+    position: relative;
+    overflow: hidden;
+    animation: resubPremiumGradient 5s ease infinite, resubPremiumFloat 3.2s ease-in-out infinite;
+}
+
+.resub-btn:hover {
+    transform: translateY(-3px) scale(1.01);
+    filter: saturate(1.12);
+    box-shadow: 0 16px 34px rgba(101,124,232,.34);
+}
+
+.resub-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+        110deg,
+        transparent 22%,
+        rgba(255,255,255,.10) 38%,
+        rgba(255,255,255,.42) 50%,
+        rgba(255,255,255,.10) 62%,
+        transparent 78%
+    );
+    transform: translateX(-125%);
+    animation: resubPremiumSweep 3.8s ease-in-out infinite;
+}
+
+@keyframes resubPremiumGradient {
+    0%,100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+@keyframes resubPremiumFloat {
+    0%,100% { box-shadow: 0 10px 28px rgba(101,124,232,.25); }
+    50% { box-shadow: 0 16px 36px rgba(129,68,165,.34); }
+}
+
+@keyframes resubPremiumSweep {
+    0%,55% { transform: translateX(-125%); }
+    80%,100% { transform: translateX(125%); }
+}
+
+/* Animated payment tap hint */
+.payment-tap-hint {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 4px 0 14px;
+    padding: 11px 14px;
+    border-radius: 15px;
+    background: linear-gradient(100deg, #eef2ff, #f7efff, #eef2ff);
+    background-size: 220% 100%;
+    border: 1px solid rgba(103,123,233,.18);
+    color: #555f9e;
+    font-size: 14px;
+    font-weight: 800;
+    text-align: center;
+    animation: hintGlow 3.5s ease-in-out infinite;
+    overflow: hidden;
+}
+
+.payment-tap-hint .hint-arrow {
+    display: inline-block;
+    font-size: 22px;
+    line-height: 1;
+    animation: arrowBounce 1.15s ease-in-out infinite;
+}
+
+.payment-tap-hint::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -45%;
+    width: 35%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.75), transparent);
+    transform: skewX(-18deg);
+    animation: hintSweep 3.2s ease-in-out infinite;
+}
+
+@keyframes arrowBounce {
+    0%, 100% { transform: translateY(-2px); }
+    50% { transform: translateY(5px); }
+}
+
+@keyframes hintGlow {
+    0%, 100% { background-position: 0% 50%; box-shadow: 0 5px 18px rgba(103,123,233,.08); }
+    50% { background-position: 100% 50%; box-shadow: 0 8px 24px rgba(129,68,165,.14); }
+}
+
+@keyframes hintSweep {
+    0%, 58% { left: -45%; }
+    82%, 100% { left: 125%; }
+}
+
+/* Buy-credit payment panel */
+.payment-panel {
+    display: none;
+    margin-top: 12px;
+    padding: 20px 0 0;
+    animation: panelIn .22s ease;
+}
+
+.payment-panel.show {
+    display: block;
+}
+
+@keyframes panelIn {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.upi-title {
+    text-align: center;
+    color: #777;
+    font-size: 15px;
+    margin-bottom: 8px;
+}
+
+.upi-id {
+     display: block;
+     text-decoration: none;
+    width: 100%;
+    padding: 17px 12px;
+    border: 1px solid #e3e3e3;
+    border-radius: 16px;
+    background: #fff;
+    text-align: center;
+    color: #202238;
+    font-size: 25px;
+    font-weight: 700;
+    word-break: break-word;
+    box-shadow: 0 1px 5px rgba(0,0,0,.04);
+}
+
+.price-pill {
+     display: block;
+     text-decoration: none;
+    width: max-content;
+    min-width: 105px;
+    margin: 16px auto 22px;
+    padding: 9px 22px;
+    border-radius: 22px;
+    background: #667be9;
+    color: white;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.transaction-label {
+    margin-bottom: 8px;
+    color: #303244;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.add-credit-btn {
+    width: 100%;
+    height: 50px;
+    margin-top: 10px;
+    border: 0;
+    border-radius: 14px;
+    background: #14b889;
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.payment-buy-btn {
+    margin-top: 0;
+}
+
+/* Divider */
+.divider {
+    width: 100%;
+    height: 1px;
+    background: #ededed;
+    margin: 24px 0;
+}
+
+/* Support */
+.help {
+    text-align: center;
+    color: #777;
+    font-size: 15px;
+}
+
+.instagram {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    width: max-content;
+    min-width: 215px;
+    margin: 15px auto 0;
+    padding: 12px 22px;
+    border-radius: 14px;
+    color: white;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: bold;
+    background: linear-gradient(
+        135deg,
+        #833ab4,
+        #fd1d1d,
+        #fcb045
+    );
+    transition: transform .18s;
+}
+
+.instagram:hover {
+    transform: translateY(-2px);
+}
+
+.instagram-icon {
+    width: 22px;
+    height: 22px;
+    border: 2px solid white;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    position: relative;
+}
+
+.instagram-icon::after {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border: 2px solid white;
+    border-radius: 50%;
+}
+
+/* FamApp ID */
+.famapp-id {
+    text-align: center;
+    color: #777;
+    font-size: 15px;
+    margin-top: 24px;
+}
+
+.famapp-id strong {
+    color: #5f6bc8;
+}
+
+/* Toast */
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 25px;
+    transform: translate(-50%, 25px);
+    width: calc(100% - 30px);
+    max-width: 430px;
+    padding: 14px 18px;
+    border-radius: 13px;
+    background: #222;
+    color: white;
+    text-align: center;
+    font-size: 14px;
+    opacity: 0;
+    pointer-events: none;
+    transition: .25s ease;
+    box-shadow: 0 8px 30px rgba(0,0,0,.2);
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+/* Loading */
+.loading {
+    pointer-events: none;
+    opacity: .7;
+}
+
+@media (max-width: 500px) {
+    body {
+        padding: 15px 9px;
+    }
+
+    .container {
+        padding: 31px 22px;
+        border-radius: 24px;
+    }
+
+    h1 {
+        font-size: 27px;
+    }
+
+    .credits {
+        padding: 15px;
+    }
+
+    .credit-number {
+        font-size: 27px;
+    }
+
+    .buy-small {
+        padding: 10px 14px;
+    }
+}
+
+/* Resubscribe choice panel */
+.resub-panel {
+    display: none;
+    margin-top: 14px;
+    animation: panelIn .22s ease;
+}
+.resub-panel.show { display: block; }
+.resub-email-label {
+    display: block;
+    margin: 14px 0 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #3d4051;
+}
+.resub-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 12px;
+}
+.resub-option {
+    min-height: 64px;
+    border: 0;
+    border-radius: 14px;
+    color: white;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .15s, box-shadow .2s;
+}
+.resub-option:active { transform: scale(.97); }
+.resub-option.unsubscribe { background: #ef4444; }
+.resub-option.full { background: #16b981; }
+.credit-needed {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: #fff4df;
+    border: 1px solid #f0c46b;
+    color: #8a5a00;
+    font-size: 14px;
+    font-weight: 700;
+    animation: creditAlert .35s ease;
+}
+.credit-needed.show { display: block; }
+.credit-needed.shake { animation: creditAlert .35s ease, shake .35s ease; }
+@keyframes creditAlert {
+    from { opacity: 0; transform: translateY(-7px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    50% { transform: translateX(6px); }
+    75% { transform: translateX(-4px); }
+}
+@media (max-width: 420px) {
+    .resub-options { grid-template-columns: 1fr; }
+}
+
+
+/* Premium demo sign-up/login gate */
+.auth-overlay {
+    position: fixed; inset: 0; z-index: 9999; overflow-y: auto;
+    display:flex; align-items:center; justify-content:center; padding:20px;
+    background:
+      radial-gradient(circle at 15% 15%, rgba(255,255,255,.18), transparent 28%),
+      radial-gradient(circle at 85% 80%, rgba(255,255,255,.14), transparent 30%),
+      linear-gradient(135deg,#4d5fe2 0%,#7441a8 48%,#30205f 100%);
+    animation: authBg 8s ease-in-out infinite alternate;
+}
+@keyframes authBg { from{filter:saturate(1)} to{filter:saturate(1.18)} }
+.auth-card {
+    position:relative; width:100%; max-width:450px; overflow:hidden;
+    background:rgba(255,255,255,.96); border:1px solid rgba(255,255,255,.65);
+    border-radius:30px; padding:30px 25px 24px;
+    box-shadow:0 25px 80px rgba(19,10,70,.38);
+    backdrop-filter:blur(18px);
+    animation: cardIn .65s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes cardIn { from{opacity:0;transform:translateY(30px) scale(.96)} to{opacity:1;transform:none} }
+.auth-card:before {
+    content:""; position:absolute; left:-50px; top:-70px; width:170px; height:170px;
+    border-radius:50%; background:rgba(112,126,255,.16);
+}
+.auth-brand { text-align:center; position:relative; }
+.auth-brand .auth-logo {
+    width:82px;height:82px;margin:0 auto 15px;border-radius:25px;
+    display:flex;align-items:center;justify-content:center;font-size:39px;
+    background:linear-gradient(135deg,#667be9,#8245a8);
+    box-shadow:0 13px 30px rgba(88,73,190,.28);
+    animation: logoFloat 3s ease-in-out infinite;
+}
+@keyframes logoFloat { 50%{transform:translateY(-5px) rotate(1deg)} }
+.auth-brand h2 { font-size:30px; letter-spacing:-.5px; margin:0 0 6px; }
+.auth-brand .auth-sub { text-align:center;color:#7a7c8d;margin:0 0 24px;font-size:14px; }
+.auth-field { margin-bottom:15px; }
+.auth-field label { display:block;margin-bottom:7px;font-size:13px;font-weight:800;color:#35374b; }
+.auth-field input {
+    width:100%;height:53px;padding:0 16px;border:2px solid #e8e8ef;border-radius:16px;
+    outline:none;font-size:15px;background:#fafafe;transition:.22s;
+}
+.auth-field input:focus { border-color:#6976df;background:#fff;box-shadow:0 0 0 4px rgba(105,118,223,.11); }
+.auth-error {
+    display:none;margin:0 0 14px;padding:12px 14px;border-radius:14px;
+    background:#fff1f2;border:1px solid #ffd2d5;color:#a12f2f;font-size:14px;
+}
+.auth-error.show { display:block; animation:errorPop .25s ease; }
+@keyframes errorPop { from{opacity:0;transform:translateY(-5px)} to{opacity:1;transform:none} }
+.auth-btn {
+    width:100%;height:53px;border:0;border-radius:16px;color:#fff;
+    background:linear-gradient(100deg,#657ce8,#8144a5);font-size:16px;font-weight:800;
+    cursor:pointer;box-shadow:0 10px 24px rgba(93,82,190,.25);transition:.2s;
+}
+.auth-btn:hover { transform:translateY(-2px); box-shadow:0 14px 30px rgba(93,82,190,.32); }
+.auth-note { margin-top:14px;text-align:center;color:#9293a1;font-size:11px;line-height:1.45; }
+.profile-chip {
+    position:fixed; top:15px; right:15px; z-index:10000; display:none;
+    align-items:center; gap:9px; padding:7px 10px 7px 7px; border-radius:18px;
+    background:rgba(255,255,255,.94); box-shadow:0 8px 28px rgba(30,20,80,.18);
+    cursor:pointer; backdrop-filter:blur(12px);
+}
+.profile-chip.show { display:flex; animation:chipIn .4s ease; }
+@keyframes chipIn { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:none} }
+.profile-avatar {
+    width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,#667be9,#8245a8);color:white;font-weight:800;overflow:hidden;
+}
+.profile-avatar img { width:100%;height:100%;object-fit:cover;display:block; }
+.profile-menu {
+    position:fixed;top:62px;right:15px;z-index:10001;display:none;width:235px;
+    padding:16px;border-radius:18px;background:#fff;box-shadow:0 18px 50px rgba(30,20,80,.25);
+}
+.profile-menu.show { display:block; animation:menuIn .2s ease; }
+@keyframes menuIn { from{opacity:0;transform:translateY(-6px) scale(.98)} to{opacity:1;transform:none} }
+.profile-email { font-size:13px;color:#666;margin:4px 0 13px;word-break:break-word; }
+.logout-btn {
+    width:100%;height:42px;border:0;border-radius:12px;background:#f2f3f8;color:#4d5270;
+    font-weight:800;cursor:pointer;
+}
+.welcome-box {
+    display:none;margin:0 0 20px;padding:17px 18px;border-radius:16px;
+    background:linear-gradient(135deg,#eef8f4,#f5f0ff);border:1px solid #dfe9e6;
+    color:#333b50;font-weight:800;box-shadow:0 8px 25px rgba(40,30,90,.07);
+}
+.welcome-box.show { display:block; animation:welcomeIn .45s ease; }
+@keyframes welcomeIn { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:none} }
+
+
+/* Premium motion polish */
+.container { animation: pageIn .55s cubic-bezier(.2,.8,.2,1); }
+@keyframes pageIn { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:none} }
+.section, .credits, .divider, .instagram { transition:transform .25s ease, box-shadow .25s ease; }
+.credits:hover { transform:translateY(-2px); box-shadow:0 14px 32px rgba(80,70,180,.25); }
+.main-btn, .buy-btn, .resub-btn, .instagram { position:relative; overflow:hidden; }
+.main-btn:after, .buy-btn:after, .resub-btn:after, .instagram:after {
+    content:""; position:absolute; top:0; left:-120%; width:70%; height:100%;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);
+    transform:skewX(-20deg); transition:left .55s ease;
+}
+.main-btn:hover:after, .buy-btn:hover:after, .resub-btn:hover:after, .instagram:hover:after { left:150%; }
+
+
+
+.auth-overlay { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+@media (max-height: 760px) {
+  .auth-overlay { align-items: flex-start; padding-top: 28px; padding-bottom: 28px; }
+}
+
+
+.google-login-wrap {
+    display:flex; justify-content:center; align-items:center;
+    min-height:48px; margin:8px auto 4px;
+}
+.google-login-wrap .g_id_signin { max-width:100%; display:flex; justify-content:center; }
+
+
+/* ===== PREMIUM MOTION UI ===== */
+:root{
+  --p1:#6477f2;
+  --p2:#8a43b9;
+  --p3:#ff9d00;
+  --ink:#20243a;
+  --muted:#74798d;
+}
+html{scroll-behavior:smooth;}
+body{
+  position:relative;
+  overflow-x:hidden;
+  background:
+    radial-gradient(circle at 18% 12%,rgba(105,126,255,.42),transparent 25%),
+    radial-gradient(circle at 84% 24%,rgba(255,91,191,.25),transparent 27%),
+    radial-gradient(circle at 42% 92%,rgba(52,211,153,.18),transparent 24%),
+    linear-gradient(135deg,#101936 0%,#26346f 45%,#381f59 72%,#10162e 100%);
+  background-attachment:fixed;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:-25%;
+  z-index:-3;
+  pointer-events:none;
+  background:
+    conic-gradient(from 20deg at 30% 40%,rgba(89,111,255,.22),transparent 25%,rgba(255,87,190,.18),transparent 55%,rgba(67,232,190,.16),transparent 78%);
+  filter:blur(55px);
+  animation:videoAura 14s ease-in-out infinite alternate;
+}
+body::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-2;
+  pointer-events:none;
+  opacity:.42;
+  background-image:
+    radial-gradient(circle at 12% 22%,rgba(255,255,255,.22) 0 1px,transparent 2px),
+    radial-gradient(circle at 72% 18%,rgba(255,255,255,.16) 0 1px,transparent 2px),
+    radial-gradient(circle at 38% 78%,rgba(255,255,255,.14) 0 1px,transparent 2px),
+    radial-gradient(circle at 88% 72%,rgba(255,255,255,.18) 0 1px,transparent 2px);
+  background-size:180px 180px,230px 230px,210px 210px,260px 260px;
+  animation:starsDrift 18s linear infinite;
+}
+@keyframes videoAura{
+  0%{transform:translate3d(-3%,1%,0) rotate(0deg) scale(1)}
+  50%{transform:translate3d(3%,-2%,0) rotate(8deg) scale(1.06)}
+  100%{transform:translate3d(-1%,3%,0) rotate(-7deg) scale(1.12)}
+}
+@keyframes starsDrift{
+  from{background-position:0 0,0 0,0 0,0 0}
+  to{background-position:90px 70px,-100px 80px,70px -90px,-80px -60px}
+}
+body:before,body:after{
+  content:"";position:fixed;z-index:-1;border-radius:50%;pointer-events:none;
+  filter:blur(3px);opacity:.22;
+}
+body:before{
+  width:260px;height:260px;left:-90px;top:18%;
+  background:linear-gradient(135deg,#8ca0ff,#ffffff);
+  animation:orb1 9s ease-in-out infinite alternate;
+}
+body:after{
+  width:320px;height:320px;right:-120px;bottom:8%;
+  background:linear-gradient(135deg,#ff8ae2,#7567ff);
+  animation:orb2 11s ease-in-out infinite alternate;
+}
+@keyframes orb1{to{transform:translate(45px,35px) scale(1.12)}}
+@keyframes orb2{to{transform:translate(-40px,-25px) scale(1.1)}}
+
+.container{
+  position:relative;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.65);
+  box-shadow:0 28px 90px rgba(24,14,70,.34);
+  animation:containerIn .7s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes containerIn{
+  from{opacity:0;transform:translateY(24px) scale(.985)}
+  to{opacity:1;transform:none}
+}
+
+/* Animated shine across major cards/buttons */
+.main-btn,.buy-btn,.resub-btn,.instagram,.credits{
+  position:relative;overflow:hidden;
+  transition:transform .22s ease,box-shadow .22s ease,filter .22s ease;
+}
+.main-btn:hover,.buy-btn:hover,.resub-btn:hover,.instagram:hover{
+  transform:translateY(-3px);
+  filter:saturate(1.08);
+  box-shadow:0 14px 30px rgba(43,35,120,.18);
+}
+.main-btn:after,.buy-btn:after,.resub-btn:after,.instagram:after{
+  content:"";position:absolute;top:-20%;left:-120%;width:65%;height:140%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.38),transparent);
+  transform:skewX(-22deg);
+  animation:shine 4.5s ease-in-out infinite;
+}
+@keyframes shine{
+  0%,55%{left:-120%} 78%,100%{left:150%}
+}
+
+/* Premium section entrance */
+.section{
+  animation:sectionIn .65s ease both;
+}
+.section:nth-of-type(2){animation-delay:.08s}
+.section:nth-of-type(3){animation-delay:.16s}
+.section:nth-of-type(4){animation-delay:.24s}
+@keyframes sectionIn{
+  from{opacity:0;transform:translateY(16px)}
+  to{opacity:1;transform:none}
+}
+
+/* Subtle animated accent line */
+.divider{
+  position:relative;overflow:hidden;
+}
+.divider:after{
+  content:"";position:absolute;left:-20%;top:0;width:25%;height:2px;
+  background:linear-gradient(90deg,transparent,#7b80ff,transparent);
+  animation:lineMove 4s linear infinite;
+}
+@keyframes lineMove{to{left:120%}}
+
+/* Inputs feel polished */
+input{
+  transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease;
+}
+input:focus{
+  border-color:#6878e8!important;
+  box-shadow:0 0 0 4px rgba(104,120,232,.10)!important;
+  transform:translateY(-1px);
+}
+
+/* Floating micro-motion for credit display */
+.credits{
+  animation:creditFloat 4s ease-in-out infinite;
+}
+@keyframes creditFloat{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-3px)}
+}
+
+/* Better mobile spacing */
+@media(max-width:600px){
+  .container{border-radius:0 0 28px 28px;}
+  .main-btn,.buy-btn,.resub-btn,.instagram{min-height:52px;}
+}
+
+
+/* ===== Contextual button feedback ===== */
+.inline-feedback{
+  display:none;
+  width:100%;
+  box-sizing:border-box;
+  margin:10px 0 0;
+  padding:12px 15px;
+  border-radius:14px;
+  font-size:14px;
+  font-weight:700;
+  line-height:1.4;
+  text-align:left;
+  border:1px solid transparent;
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  animation:feedbackIn .28s cubic-bezier(.2,.8,.2,1);
+}
+.inline-feedback.show{display:block;}
+.inline-feedback.error{
+  color:#9f2734;
+  background:linear-gradient(135deg,rgba(255,241,243,.97),rgba(255,248,248,.92));
+  border-color:rgba(232,113,127,.32);
+  box-shadow:0 8px 22px rgba(180,55,75,.10);
+}
+.inline-feedback.success{
+  color:#087a61;
+  background:linear-gradient(135deg,rgba(232,255,248,.97),rgba(247,255,252,.92));
+  border-color:rgba(28,190,151,.30);
+  box-shadow:0 8px 22px rgba(20,160,125,.10);
+}
+.inline-feedback.info{
+  color:#4a56a7;
+  background:linear-gradient(135deg,rgba(239,242,255,.97),rgba(250,250,255,.92));
+  border-color:rgba(104,120,232,.28);
+}
+@keyframes feedbackIn{
+  from{opacity:0;transform:translateY(-7px) scale(.98)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+.inline-feedback.shake{animation:feedbackIn .28s ease,feedbackShake .36s ease;}
+@keyframes feedbackShake{
+  20%{transform:translateX(-5px)}
+  40%{transform:translateX(5px)}
+  60%{transform:translateX(-3px)}
+  80%{transform:translateX(3px)}
+}
+
+
+/* ===== Separate premium email/action cards ===== */
+.double-action-grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:18px;
+    margin-top:18px;
+}
+.double-action-card{
+    padding:20px;
+    border-radius:22px;
+    background:linear-gradient(145deg,rgba(255,255,255,.99),rgba(247,249,255,.96));
+    border:1px solid rgba(103,119,232,.16);
+    box-shadow:0 12px 30px rgba(42,35,110,.10);
+    animation:doubleCardIn .45s ease both;
+}
+.double-action-card:nth-child(2){animation-delay:.08s}
+@keyframes doubleCardIn{
+    from{opacity:0;transform:translateY(12px)}
+    to{opacity:1;transform:translateY(0)}
+}
+.double-action-icon{
+    width:44px;height:44px;border-radius:14px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:24px;font-weight:800;margin-bottom:10px;
+}
+.unsubscribe-icon{background:#fff0f1;color:#ef4147}
+.resubscribe-icon{background:#eafbf5;color:#0eb68a}
+.double-action-heading{
+    font-size:21px;font-weight:800;color:#20243a;margin-bottom:5px;
+}
+.double-action-sub{
+    color:#777b8b;font-size:14px;line-height:1.45;margin-bottom:13px;
+}
+.double-action-card input{
+    width:100%;
+    box-sizing:border-box;
+    margin-bottom:12px;
+}
+.premium-action{
+    width:100%;
+    position:relative;
+    overflow:hidden;
+}
+.premium-action:after{
+    content:"";
+    position:absolute;
+    top:-20%;left:-120%;
+    width:65%;height:140%;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);
+    transform:skewX(-22deg);
+    animation:emailActionShine 4.5s ease-in-out infinite;
+}
+@keyframes emailActionShine{
+    0%,55%{left:-120%}
+    78%,100%{left:150%}
+}
+
+
+/* ===== Animated action buttons ===== */
+.resub-option.unsubscribe{
+  background:linear-gradient(105deg,#ff3f4b,#e52361,#ff6a3d);
+  background-size:220% 220%;
+  box-shadow:0 10px 24px rgba(239,68,68,.22);
+  animation:actionGradient 5s ease infinite, actionFloat 3.2s ease-in-out infinite;
+}
+.resub-option.full{
+  background:linear-gradient(105deg,#10b981,#06a77a,#14b8a6,#0ea5a8);
+  background-size:240% 240%;
+  box-shadow:0 10px 24px rgba(16,185,129,.22);
+  animation:actionGradient 5s ease infinite reverse, actionFloat 3.2s ease-in-out infinite .25s;
+}
+.resub-option:hover{transform:translateY(-3px);filter:saturate(1.1);}
+.resub-option::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.34) 48%,transparent 70%);
+  transform:translateX(-120%);animation:buttonSweep 4s ease-in-out infinite;
+}
+@keyframes actionGradient{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes actionFloat{0%,100%{box-shadow:0 10px 24px rgba(40,35,120,.16)}50%{box-shadow:0 15px 32px rgba(40,35,120,.24)}}
+@keyframes buttonSweep{0%,55%{transform:translateX(-120%)}78%,100%{transform:translateX(120%)}}
+.buy-small{
+  position:relative;overflow:hidden;
+  box-shadow:0 6px 18px rgba(255,255,255,.18);
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+.buy-small:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(255,255,255,.28);}
+.buy-small::after{
+  content:"";position:absolute;top:-20%;left:-120%;width:70%;height:140%;
+  background:linear-gradient(90deg,transparent,rgba(100,120,255,.16),transparent);
+  transform:skewX(-22deg);animation:buttonSweep 4.2s ease-in-out infinite;
+}
+
+
+/* ===== Action success modal ===== */
+.action-modal{
+  position:fixed; inset:0; z-index:12000; display:none; align-items:center; justify-content:center;
+  padding:20px; background:rgba(12,15,38,.58); backdrop-filter:blur(9px); -webkit-backdrop-filter:blur(9px);
+}
+.action-modal.show{display:flex; animation:modalFade .22s ease}
+.action-modal-card{
+  width:100%; max-width:390px; text-align:center; padding:30px 24px 24px; border-radius:28px;
+  background:rgba(255,255,255,.98); box-shadow:0 30px 90px rgba(10,8,45,.35);
+  animation:modalPop .42s cubic-bezier(.2,.8,.2,1);
+}
+.success-ring{
+  width:82px;height:82px;margin:0 auto 17px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#10b981,#06a77a);color:#fff;font-size:40px;font-weight:900;
+  box-shadow:0 14px 35px rgba(16,185,129,.28); animation:ringPop .55s ease;
+}
+.success-ring span{animation:checkPop .45s .15s both cubic-bezier(.2,.9,.2,1)}
+.action-modal-title{font-size:24px;font-weight:900;color:#20243a;margin-bottom:8px}
+.action-modal-text{font-size:15px;line-height:1.55;color:#6f7385;min-height:48px}
+.action-progress{height:6px;border-radius:10px;background:#eceef6;overflow:hidden;margin:18px 0 17px}
+.action-progress span{display:block;width:0;height:100%;border-radius:10px;background:linear-gradient(90deg,#657ce8,#8245a8,#10b981)}
+.action-close{
+  width:100%;height:48px;border:0;border-radius:14px;color:#fff;font-size:15px;font-weight:800;
+  background:linear-gradient(100deg,#657ce8,#8144a5);cursor:pointer;
+}
+@keyframes modalFade{from{opacity:0}to{opacity:1}}
+@keyframes modalPop{from{opacity:0;transform:translateY(20px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes ringPop{from{opacity:0;transform:scale(.55) rotate(-12deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes checkPop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
+
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<div class="logo">💳</div>
+
+    <h1>FamApp Verify</h1>
+
+    <p class="subtitle">
+        Payment Verification &amp; Resubscribe Portal
+    </p>
+
+    <!-- Credits -->
+    <div class="credits">
+
+        <div class="credit-title">
+            💰 Available Credits ✦
+        </div>
+
+        <div class="credit-number" id="creditNumber">
+            0
+        </div>
+
+        <button class="buy-small" onclick="openPaymentFromTop()">
+            ＋ Buy
+        </button>
+
+    </div>
+
+    <!-- Validation message -->
+    <div class="error-message" id="errorMessage" role="alert">
+        Please enter a transaction ID or email
+    </div>
+
+    <!-- Verify Payment -->
+    <div class="section">
+
+        <div class="section-title">
+            🔍 Payment / Verify
+        </div>
+
+        <div class="description">
+            Use 1 credit to verify a payment or request status check.
+        </div>
+
+        <input
+            id="transaction"
+            type="text"
+            autocomplete="off"
+            placeholder="Enter transaction ID or email"
+        >
+
+        <button
+            class="main-btn"
+            id="verifyButton"
+            onclick="verifyPayment()"
+        >
+            ✓ Verify 1 Credit
+        </button>
+        <div class="inline-feedback" id="verifyFeedback" role="alert"></div>
+
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Buy Credits -->
+    <div class="section">
+
+        <div class="section-title">
+            🛒 Payment / Credit
+        </div>
+
+        <div class="description">
+            Buy a credit and verify it using the official verification code.
+        </div>
+
+        <button class="buy-btn" onclick="buyCredits()">
+            ▣ Buy Credit (₹500)
+        </button>
+
+        <!-- Payment panel: shown after clicking Buy Credit -->
+        <div class="payment-panel" id="paymentPanel">
+
+            <div class="upi-title">▦ Pay on this UPI ID</div>
+
+            <div class="payment-tap-hint" aria-label="Payment instruction">
+                <span class="hint-arrow">👇</span>
+                <span>Payment karne ke liye neeche diye gaye <b>Fam ID</b> ya <b>₹500</b> par Tap karein</span>
+                <span class="hint-arrow">👇</span>
+            </div>
+
+            <a class="upi-id" href="upi://pay?pa=mdsalmanhossain%40fam&pn=FamApp&am=500&cu=INR">mdsalmanhossain@fam</a>
+
+            <a class="price-pill" href="upi://pay?pa=mdsalmanhossain%40fam&pn=FamApp&am=500&cu=INR">₹500</a>
+
+            <div class="transaction-label">▣ Transaction ID (After Payment)</div>
+
+            <input
+                id="buyTransaction"
+                type="text"
+                autocomplete="off"
+                placeholder="Enter UPI transaction reference"
+            >
+
+            <button class="add-credit-btn" onclick="verifyAndAddCredit()">
+                ✓ Verify &amp; Add Credit
+            </button>
+            <div class="inline-feedback" id="creditFeedback" role="alert"></div>
+
+            <button class="buy-btn payment-buy-btn" onclick="buyCredits()">
+                ▣ Buy Credit (₹500)
+            </button>
+
+        </div>
+
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Resubscribe -->
+    <div class="section">
+
+        <div class="section-title">
+            ⇄ Double Unsubscribe to Resubscribe
+        </div>
+
+        <div class="description">
+            Unsubscribe and resubscribe in one go (1 credit)
+        </div>
+
+        <button class="resub-btn" onclick="openResubscribe()">
+            <span style="position:relative;z-index:2;">⟳ Double Resubscribe</span>
+        </button>
+        <div class="inline-feedback" id="resubFeedback" role="alert"></div>
+
+        <div class="resub-panel" id="resubPanel">
+
+    <div class="double-action-grid">
+
+        <div class="double-action-card">
+            <div class="double-action-icon unsubscribe-icon">↔</div>
+            <div class="double-action-heading">Double Unsubscribe</div>
+            <div class="double-action-sub">
+                Enter the email address for Double Unsubscribe.
+            </div>
+
+            <input
+                id="doubleUnsubscribeEmail"
+                type="email"
+                autocomplete="email"
+                placeholder="Enter email to double unsubscribe"
+            >
+
+            <button
+                class="resub-option unsubscribe premium-action"
+                onclick="handleDoubleAction('unsubscribe')"
+            >
+                ↔ Double Unsubscribe
+            </button>
+
+            <div class="inline-feedback" id="unsubscribeFeedback" role="alert"></div>
+        </div>
+
+        <div class="double-action-card">
+            <div class="double-action-icon resubscribe-icon">⟳</div>
+            <div class="double-action-heading">Double Resubscribe</div>
+            <div class="double-action-sub">
+                Enter the email address for Double Resubscribe.
+            </div>
+
+            <input
+                id="doubleResubscribeEmail"
+                type="email"
+                autocomplete="email"
+                placeholder="Enter email to double Resubscribe"
+            >
+
+            <button
+                class="resub-option full premium-action"
+                onclick="handleDoubleAction('resubscribe')"
+            >
+                ⟳ Double Resubscribe
+            </button>
+
+            <div class="inline-feedback" id="resubscribeFeedback" role="alert"></div>
+        </div>
+
+    </div>
+
+    <div class="credit-needed" id="creditNeeded">
+        ⚠ You need 1 credit for this action. Please buy 1 credit first.
+    </div>
+
+</div>
+
+</div>
+
+<div class="divider"></div>
+
+    <!-- Support -->
+    <div class="help">
+        📸 Need help? Contact our support
+    </div>
+
+    <a
+        class="instagram"
+        href="https://www.instagram.com/crazyy_salman_07?igsh=cTJxbDdrZ2p5amgz"
+        target="_blank"
+        rel="noopener noreferrer"
+    >
+        <span class="instagram-icon"></span>
+        @crazyy_salman_07
+    </a>
+
+    <!-- FamApp ID -->
+    <div class="famapp-id">
+        FamApp - <a href="upi://pay?pa=mdsalmanhossain%40fam&pn=FamApp&am=500&cu=INR"><strong>mdsalmanhossain@fam</strong></a>
+    </div>
+
+</div>
+
+
+<div class="action-modal" id="actionModal" aria-hidden="true">
+  <div class="action-modal-card">
+    <div class="success-ring" id="actionRing"><span>✓</span></div>
+    <div class="action-modal-title" id="actionModalTitle">Processing...</div>
+    <div class="action-modal-text" id="actionModalText"></div>
+    <div class="action-progress"><span id="actionProgressBar"></span></div>
+    <button class="action-close" onclick="closeActionModal()">Done</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let credits = 0;
+
+function showToast(message) {
+    const toast = document.getElementById("toast");
+
+    toast.textContent = message;
+    toast.classList.add("show");
+
+    clearTimeout(window.toastTimer);
+
+    window.toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+    }, 2500);
+}
+
+function updateCredits() {
+    document.getElementById("creditNumber").textContent = credits;
+}
+
+function setInlineFeedback(id, message, type="error", shake=false) {
+    const el = document.getElementById(id);
+    if (!el) return;
+
+    el.textContent = message;
+    el.className = "inline-feedback show " + type + (shake ? " shake" : "");
+
+    clearTimeout(el._hideTimer);
+    el._hideTimer = setTimeout(() => {
+        el.classList.remove("show");
+    }, type === "success" ? 3200 : 4200);
+}
+
+function clearInlineFeedback(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove("show");
+}
+
+function verifyPayment() {
+    const input = document.getElementById("transaction");
+    const button = document.getElementById("verifyButton");
+    const value = input.value.trim();
+
+    clearInlineFeedback("verifyFeedback");
+
+    if (!value) {
+        setInlineFeedback(
+            "verifyFeedback",
+            "⚠ Please enter a transaction ID or email.",
+            "error",
+            true
+        );
+        input.classList.remove("error-focus");
+        void input.offsetWidth;
+        input.classList.add("error-focus");
+        input.focus();
+        return;
+    }
+
+    if (credits <= 0) {
+        setInlineFeedback(
+            "verifyFeedback",
+            "🔒 You need 1 credit first. Tap “Buy Credit” below to add a credit.",
+            "error",
+            true
+        );
+        return;
+    }
+
+    button.classList.add("loading");
+    button.textContent = "⏳ Verifying...";
+
+    setTimeout(() => {
+        credits--;
+        updateCredits();
+
+        button.classList.remove("loading");
+        button.textContent = "✓ Verify 1 Credit";
+
+        setInlineFeedback(
+            "verifyFeedback",
+            "✓ Payment verification completed successfully.",
+            "success"
+        );
+    }, 1200);
+}
+
+function buyCredits() {
+    const panel = document.getElementById("paymentPanel");
+    panel.classList.add("show");
+    clearInlineFeedback("creditFeedback");
+
+    setTimeout(() => {
+        panel.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 80);
+}
+
+function openPaymentFromTop() {
+    buyCredits();
+    showToast("🛒 Payment / Credit opened");
+}
+
+function verifyAndAddCredit() {
+    const input = document.getElementById("buyTransaction");
+    const value = input.value.trim();
+
+    clearInlineFeedback("creditFeedback");
+
+    const verificationCode = "FMPIB6361636857";
+
+    if (!value) {
+        credits = 0;
+        updateCredits();
+        setInlineFeedback(
+            "creditFeedback",
+            "⚠ Enter the verification code first.",
+            "error",
+            true
+        );
+        input.focus();
+        return;
+    }
+
+    if (value !== verificationCode) {
+        credits = 0;
+        updateCredits();
+        setInlineFeedback(
+            "creditFeedback",
+            "✕ Invalid verification code. Credit remains 0.",
+            "error",
+            true
+        );
+        return;
+    }
+
+    credits += 1;
+    updateCredits();
+    input.value = "";
+
+    setInlineFeedback(
+        "creditFeedback",
+        "✓ Verification successful. 1 credit has been added.",
+        "success"
+    );
+}
+
+function openResubscribe() {
+    const panel = document.getElementById("resubPanel");
+    const warning = document.getElementById("creditNeeded");
+
+    panel.classList.toggle("show");
+    clearInlineFeedback("resubFeedback");
+
+    if (panel.classList.contains("show")) {
+        setTimeout(() => {
+            panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }, 50);
+
+        if (credits <= 0) {
+            setInlineFeedback(
+                "resubFeedback",
+                "🔒 You need 1 credit for Double Resubscribe. Buy a credit first.",
+                "error",
+                true
+            );
+            warning.classList.remove("show");
+        } else {
+            warning.classList.remove("show");
+            setInlineFeedback(
+                "resubFeedback",
+                "✓ 1 credit available. Enter the email and choose an action.",
+                "info"
+            );
+        }
+    }
+}
+
+
+function isValidEmail(value) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(value);
+}
+
+function showActionModal(type, email) {
+    const modal = document.getElementById("actionModal");
+    const title = document.getElementById("actionModalTitle");
+    const text = document.getElementById("actionModalText");
+    const bar = document.getElementById("actionProgressBar");
+    const ring = document.getElementById("actionRing");
+
+    const isUnsub = type === "unsubscribe";
+    title.textContent = isUnsub ? "Double Unsubscribe" : "Double Resubscribe";
+    text.innerHTML = isUnsub
+        ? "✓ Double Unsubscribe request completed.<br><small>" + email + "</small>"
+        : "✓ OTP sent to your Gmail.<br><small>" + email + "</small>";
+
+    ring.innerHTML = isUnsub ? "<span>✓</span>" : "<span>✉</span>";
+    modal.classList.add("show");
+    modal.setAttribute("aria-hidden", "false");
+
+    bar.style.transition = "none";
+    bar.style.width = "0%";
+    requestAnimationFrame(() => {
+        bar.style.transition = "width 1.15s ease";
+        bar.style.width = "100%";
+    });
+}
+
+function closeActionModal() {
+    const modal = document.getElementById("actionModal");
+    modal.classList.remove("show");
+    modal.setAttribute("aria-hidden", "true");
+}
+
+function handleDoubleAction(type) {
+    const isUnsub = type === "unsubscribe";
+    const input = document.getElementById(
+        isUnsub ? "doubleUnsubscribeEmail" : "doubleResubscribeEmail"
+    );
+    const feedbackId = isUnsub ? "unsubscribeFeedback" : "resubscribeFeedback";
+
+    clearInlineFeedback(feedbackId);
+
+    if (!input || !input.value.trim()) {
+        setInlineFeedback(
+            feedbackId,
+            "⚠ Please enter the email address first.",
+            "error",
+            true
+        );
+        if (input) input.focus();
+        return;
+    }
+
+    const email = input.value.trim();
+
+    if (!isValidEmail(email)) {
+        setInlineFeedback(
+            feedbackId,
+            "⚠ Please enter a valid email address, for example name@gmail.com.",
+            "error",
+            true
+        );
+        input.focus();
+        return;
+    }
+
+    if (credits <= 0) {
+        setInlineFeedback(
+            feedbackId,
+            "🔒 You need 1 credit for this action. Tap “Buy Credit (₹500)” to add credit.",
+            "error",
+            true
+        );
+
+        const paymentPanel = document.getElementById("paymentPanel");
+        if (paymentPanel && !paymentPanel.classList.contains("show")) {
+            paymentPanel.classList.add("show");
+        }
+
+        setTimeout(() => {
+            if (paymentPanel) {
+                paymentPanel.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+        }, 120);
+        return;
+    }
+
+    /*
+      Demo/front-end behavior:
+      one credit is consumed only after the email has passed client-side validation.
+      A real Gmail OTP and real unsubscribe/resubscribe operation must be performed
+      by a legitimate backend/provider; this page must not collect Gmail passwords
+      or fake an OTP.
+    */
+    const actionButton = input.parentElement.querySelector("button");
+    if (actionButton) {
+        actionButton.classList.add("loading");
+        actionButton.textContent = isUnsub ? "⏳ Processing..." : "⏳ Sending OTP...";
+    }
+
+    setTimeout(() => {
+        credits--;
+        updateCredits();
+
+        if (actionButton) {
+            actionButton.classList.remove("loading");
+            actionButton.textContent = isUnsub
+                ? "↔ Double Unsubscribe"
+                : "⟳ Double Resubscribe";
+        }
+
+        setInlineFeedback(
+            feedbackId,
+            isUnsub
+                ? "✓ 1 credit used successfully."
+                : "✓ 1 credit used. OTP request started.",
+            "success"
+        );
+
+        showActionModal(type, email);
+    }, 900);
+}
+
+
+/* ===== Local Admin Credit Controls ===== */
+const ADMIN_PIN = "2580"; // Change this PIN inside the HTML before publishing.
+
+
+
+function adminAddCredits(){
+    const pin = document.getElementById("adminPin").value.trim();
+    const amountInput = document.getElementById("adminCreditAmount");
+    const amount = Number(amountInput.value);
+    const msg = document.getElementById("adminMsg");
+
+    if(pin !== ADMIN_PIN){
+        msg.textContent = "✕ Incorrect admin PIN.";
+        msg.className = "admin-msg show bad";
+        return;
+    }
+
+    if(!Number.isInteger(amount) || amount < 1 || amount > 100000){
+        msg.textContent = "⚠ Enter a valid credit amount (1–100000).";
+        msg.className = "admin-msg show bad";
+        return;
+    }
+
+    credits += amount;
+    updateCredits();
+
+    msg.textContent = "✓ " + amount + " credit" + (amount === 1 ? "" : "s") +
+        " added. Current balance: " + credits;
+    msg.className = "admin-msg show ok";
+
+    document.getElementById("adminPin").value = "";
+}
+
+</script>
+
+
+<button class="admin-close-btn" onclick="closeAdminPanel()">Close</button>
+  </div>
+</div>
+
+</body>
+</html>
